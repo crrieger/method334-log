@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3A5F">
+<title>Method 334 Verification</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5d6672;--br:#d5dae1;--ac:#0a6ebd;--ok:#1a7f37;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--card:#1a2027;--tx:#e8ebef;--mut:#9aa5b1;--br:#2f3944;--ac:#5aaef0;--ok:#4cc26a;--bad:#ff6b6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;padding:12px}
+h1{font-size:1.15rem;margin:6px 4px 10px}
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.pl button{padding:10px 4px;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:10px;font-size:.78rem;line-height:1.2}
+.pl button.sel{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.lbl{font-size:.8rem;color:var(--mut);margin:0 4px 4px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px 2px;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:10px;font-size:.78rem;line-height:1.2}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:14px;margin-bottom:10px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+input{width:100%;padding:12px;font-size:1.05rem;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.res{margin-top:16px;padding:12px;border-radius:10px;border:1px solid var(--br)}
+.big{font-size:1.8rem;font-weight:700}
+.g,.ok{color:var(--ok)}.r,.bad{color:var(--bad)}
+.mut{color:var(--mut);font-size:.82rem;margin-top:6px}
+.eq{margin-top:14px;padding:10px 12px;border-left:3px solid var(--ac);background:var(--bg);border-radius:6px;font-size:.9rem;line-height:1.5}.eq b{display:block;font-size:.95rem}
+.btn{width:100%;padding:14px;font-size:1.05rem;font-weight:700;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff}
+.btn2{flex:1;padding:12px;font-size:.95rem;border-radius:10px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
+.le{border:1px solid var(--br);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--bg);font-size:.9rem;line-height:1.55}
+.le .lh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.le .del{margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--br);background:var(--card);color:var(--mut);font-size:.8rem}
+.le .del.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+p.note{font-size:.8rem;color:var(--mut);margin:12px 4px}
+</style>
+</head>
+<body>
+<h1>Method 334 Verification</h1>
+<div class="lbl">Plant</div>
+<div class="pl" id="plants"></div>
+<div class="tabs" id="tabs">
+  <button data-t="on" class="on">Online vs. Grab</button>
+  <button data-t="dil">Standard Dilution</button>
+  <button data-t="hh">Handheld Check</button>
+  <button data-t="lg" id="lgtab">Log</button>
+</div>
+
+<div class="card" id="on">
+  <label>Handheld grab sample reading (mg/L)</label><input id="o1" type="number" inputmode="decimal">
+  <label>Online analyzer reading (mg/L)</label><input id="o2" type="number" inputmode="decimal">
+  <div class="row"><div><label>Lower limit (%)</label><input id="ol" type="number" inputmode="decimal" value="85"></div>
+  <div><label>Upper limit (%)</label><input id="ou" type="number" inputmode="decimal" value="115"></div></div>
+  <div class="res" id="or">Enter both values.</div>
+  <div class="eq"><b>% Recovery = (Online Analyzer ÷ Handheld Grab Reading) × 100</b>The handheld grab sample reading is the reference.</div>
+</div>
+
+<div class="card" id="dil" hidden>
+  <label>Standard concentration, this lot (mg/L)</label><input id="d1" type="number" inputmode="decimal">
+  <div class="row"><div><label>Aliquot (µL)</label><input id="d2" type="number" inputmode="decimal" value="200"></div>
+  <div><label>Diluted to (mL)</label><input id="d3" type="number" inputmode="decimal" value="25"></div></div>
+  <div class="res" id="dr">Enter the lot concentration.</div>
+  <div class="eq"><b>C₂ = (C₁ × V₁) ÷ V₂</b>C₁ = lot concentration, V₁ = aliquot, V₂ = final volume, C₂ = diluted standard (mg/L). V₁ and V₂ in the same units.</div>
+</div>
+
+<div class="card" id="hh" hidden>
+  <label>Expected / true value of standard (mg/L)</label><input id="h1" type="number" inputmode="decimal">
+  <label>Handheld reading (mg/L)</label><input id="h2" type="number" inputmode="decimal">
+  <div class="row"><div><label>Lower limit (%)</label><input id="hl" type="number" inputmode="decimal" value="90"></div>
+  <div><label>Upper limit (%)</label><input id="hu" type="number" inputmode="decimal" value="110"></div></div>
+  <div class="res" id="hr">Enter both values.</div>
+  <div class="eq"><b>% Recovery = (Handheld Reading ÷ Expected Value) × 100</b>Expected value fills in from the Standard Dilution tab.</div>
+</div>
+
+<div class="card" id="lg" hidden>
+  <div class="row"><button class="btn2" id="exp">Export CSV</button><button class="btn2" id="cpy">Copy CSV</button></div>
+  <div class="mut" id="lgmsg"></div>
+  <div id="lgl" style="margin-top:12px"></div>
+</div>
+
+<div class="card" id="savebar">
+  <button class="btn" id="save">Save to Log</button>
+  <div class="mut" id="msg">Select a plant, enter readings, then save.</div>
+</div>
+
+<p class="note">The log is stored on this device only. Export it regularly. Clearing the app’s data or uninstalling it erases the log.</p>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
+const f=(x,d=2)=>Number(x).toFixed(d);
+const sf=x=>String(parseFloat(Number(x).toPrecision(4)));
+const PLANTS=['Twin Lakes #1 WTP','Twin Lakes #2 WTP','DeMotte WTP'];
+let plant=null,LOG=[];
+try{LOG=JSON.parse(localStorage.getItem('m334.log')||'[]');plant=localStorage.getItem('m334.plant')}catch(e){LOG=[]}
+if(!PLANTS.includes(plant))plant=null;
+function persist(){try{localStorage.setItem('m334.log',JSON.stringify(LOG));return true}catch(e){return false}}
+function verdict(p,lo,hi){
+  p=Math.round(p*1e6)/1e6;const pass=lo!==null&&hi!==null&&p>=lo&&p<=hi;
+  return `<div class="big ${pass?'ok':'bad'}">${f(p,1)}%</div><div class="${pass?'ok':'bad'}">${pass?'PASS':'FAIL'} (limits ${lo}–${hi}%)</div>`;
+}
+function dil(){
+  const c=num('d1'),au=num('d2'),v=num('d3'),a=au===null?null:au/1000,r=$('dr');
+  if(c===null||a===null||v===null){r.textContent='Enter the lot concentration.';return}
+  if(c<=0||a<=0||v<=0){r.textContent='Values must be greater than zero.';return}
+  if(a>v){r.innerHTML='<span class="bad">Aliquot is larger than the final volume.</span>';return}
+  const d=c*a/v;
+  r.innerHTML=`<div class="big">${sf(d)} mg/L</div><div>expected concentration of the diluted standard</div>
+  <div class="mut">Dilution factor: ${f(v/a,2)}×<br>C1V1 = C2V2: ${f(c,3)} × ${f(a,3)} = ${f(d,3)} × ${f(v,3)}</div>
+  <div class="mut">Feeds the Handheld Check tab as the expected value.</div>`;
+  $('h1').value=parseFloat(d.toPrecision(10));hh();
+}
+function hh(){
+  const e=num('h1'),m=num('h2'),r=$('hr');
+  if(e===null||m===null){r.textContent='Enter both values.';return}
+  if(e<=0){r.textContent='Expected value must be greater than zero.';return}
+  r.innerHTML=verdict(m/e*100,num('hl'),num('hu'))+`<div class="mut">Difference: ${sf(m-e)} mg/L<br>(${f(m,3)} ÷ ${f(e,3)}) × 100</div>`;
+}
+function on(){
+  const g=num('o1'),a=num('o2'),r=$('or');
+  if(g===null||a===null){r.textContent='Enter both values.';return}
+  if(g<=0){r.textContent='Handheld reading must be greater than zero.';return}
+  r.innerHTML=verdict(a/g*100,num('ol'),num('ou'))+`<div class="mut">Online − handheld: ${sf(a-g)} mg/L<br>(${f(a,3)} ÷ ${f(g,3)}) × 100<br>Handheld is treated as the reference.</div>`;
+}
+['d1','d2','d3'].forEach(i=>$(i).addEventListener('input',dil));
+['h1','h2','hl','hu'].forEach(i=>$(i).addEventListener('input',hh));
+['o1','o2','ol','ou'].forEach(i=>$(i).addEventListener('input',on));
+
+/* plants */
+function drawPlants(){
+  $('plants').innerHTML='';
+  PLANTS.forEach(p=>{const b=document.createElement('button');b.textContent=p;if(p===plant)b.className='sel';
+    b.onclick=()=>{plant=p;try{localStorage.setItem('m334.plant',p)}catch(e){}drawPlants();msg('')};$('plants').appendChild(b)});
+}
+function msg(t,cls){const m=$('msg');m.textContent=t;m.className='mut '+(cls||'')}
+
+/* save */
+function inLim(p,l){if(p===null)return null;p=Math.round(p*1e6)/1e6;return p>=l[0]&&p<=l[1]}
+function save(){
+  if(!plant){msg('Select a plant first.','bad');return}
+  const std=num('h1'),hr=num('h2'),g=num('o1'),o=num('o2');
+  const hhRec=(std!==null&&std>0&&hr!==null)?hr/std*100:null;
+  const onRec=(g!==null&&g>0&&o!==null)?o/g*100:null;
+  if(hhRec===null&&onRec===null){msg('Enter a handheld check and/or an online vs. grab pair first.','bad');return}
+  const now=new Date();
+  LOG.push({id:Date.now(),plant,
+    date:now.toLocaleDateString('en-CA'),time:now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+    lot:num('d1'),std:hhRec===null?null:std,hh:hhRec===null?null:hr,hhRec,hhLim:[num('hl'),num('hu')],
+    grab:onRec===null?null:g,online:onRec===null?null:o,onRec,onDiff:onRec===null?null:onRec-100,onLim:[num('ol'),num('ou')]});
+  if(!persist()){LOG.pop();msg('Could not save: device storage is unavailable.','bad');return}
+  ['h2','o1','o2'].forEach(i=>$(i).value='');hh();on();drawLog();
+  msg('Saved to log for '+plant+' ('+LOG.length+' total).','ok');
+}
+$('save').onclick=save;
+
+/* log display */
+function pc(p,l){if(p===null||p===undefined)return '—';return `<b class="${inLim(p,l)?'g':'r'}">${f(p,1)}%</b>`}
+function mg(x){return x===null||x===undefined?'—':sf(x)+' mg/L'}
+function drawLog(){
+  $('lgtab').textContent='Log ('+LOG.length+')';
+  const L=$('lgl');
+  if(!LOG.length){L.innerHTML='<div class="mut">No entries yet.</div>';return}
+  L.innerHTML=LOG.slice().reverse().map(e=>`<div class="le"><div class="lh"><b>${e.plant}</b><span>${e.date} ${e.time}</span></div>
+  Lot standard: ${mg(e.lot)} · Diluted standard: ${mg(e.std)}<br>
+  Handheld reading: ${mg(e.hh)} → Recovery ${pc(e.hhRec,e.hhLim)} <span class="mut">(${e.hhLim[0]}–${e.hhLim[1]}%)</span><br>
+  Grab: ${mg(e.grab)} · Online: ${mg(e.online)}<br>
+  Online vs. grab: Recovery ${pc(e.onRec,e.onLim)} · Difference ${e.onDiff===null||e.onDiff===undefined?'—':(e.onDiff>0?'+':'')+f(e.onDiff,1)+'%'} <span class="mut">(${e.onLim[0]}–${e.onLim[1]}%)</span><br>
+  <button class="del" data-id="${e.id}">Delete</button></div>`).join('');
+}
+$('lgl').addEventListener('click',ev=>{
+  const b=ev.target.closest('.del');if(!b)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to delete';return}
+  const keep=LOG.filter(e=>String(e.id)!==b.dataset.id);const old=LOG;LOG=keep;if(!persist())LOG=old;drawLog();
+});
+
+/* export */
+function buildCsv(){
+  const H=['Location','Date','Time','Lot Standard Conc (mg/L)','Diluted Standard Conc (mg/L)','Handheld Reading (mg/L)','Handheld % Recovery','Handheld Limits (%)','Handheld Result','Online Analyzer Reading (mg/L)','Handheld Grab Reading (mg/L)','Online vs Grab % Recovery','Online vs Grab % Difference','Online vs Grab Limits (%)','Online vs Grab Result'];
+  const n4=x=>x===null||x===undefined?'':sf(x),n1=x=>x===null||x===undefined?'':f(x,1),
+        res=(p,l)=>p===null||p===undefined?'':(inLim(p,l)?'PASS':'FAIL'),
+        q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const rows=LOG.map(e=>[e.plant,e.date,e.time,n4(e.lot),n4(e.std),n4(e.hh),n1(e.hhRec),e.hhLim[0]+'-'+e.hhLim[1],res(e.hhRec,e.hhLim),n4(e.online),n4(e.grab),n1(e.onRec),n1(e.onDiff),e.onLim[0]+'-'+e.onLim[1],res(e.onRec,e.onLim)]);
+  return [H].concat(rows).map(r=>r.map(q).join(',')).join('\r\n');
+}
+let FS=null,SH=null;
+async function exportCsv(){
+  const m=$('lgmsg');
+  if(!LOG.length){m.textContent='Nothing to export yet.';return}
+  const csv=buildCsv(),name='method334-log-'+new Date().toLocaleDateString('en-CA')+'.csv',C=window.Capacitor;
+  try{
+    if(C&&C.isNativePlatform&&C.isNativePlatform()){
+      FS=FS||C.registerPlugin('Filesystem');SH=SH||C.registerPlugin('Share');
+      const r=await FS.writeFile({path:name,data:csv,directory:'CACHE',encoding:'utf8'});
+      await SH.share({title:name,url:r.uri,dialogTitle:'Export log'});
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+    m.textContent='';
+  }catch(e){m.textContent='Export failed. Use Copy CSV instead.'}
+}
+async function copyCsv(){
+  const m=$('lgmsg');
+  if(!LOG.length){m.textContent='Nothing to copy yet.';return}
+  try{await navigator.clipboard.writeText(buildCsv());m.textContent='CSV copied. Paste it into a note or email.'}catch(e){m.textContent='Copy failed.'}
+}
+$('exp').onclick=exportCsv;$('cpy').onclick=copyCsv;
+
+/* tabs */
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['on','dil','hh','lg'].forEach(id=>$(id).hidden=(id!==b.dataset.t));
+  $('savebar').hidden=(b.dataset.t==='lg');
+}));
+drawPlants();drawLog();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
